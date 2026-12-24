@@ -50,6 +50,8 @@ var PlayerMovement = {
     const leftBoundary = 28;
     const rightBoundary = 488 - this.hero.width;
 
+    this.hero.x = Math.round(this.hero.x);
+
     this.hero.x = Math.max(
       leftBoundary,
       Math.min(rightBoundary, this.hero.x)
