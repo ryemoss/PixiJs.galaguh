@@ -1,9 +1,11 @@
 html,
 body{
   font-family: 'Josefin Sans', sans-serif;
-  font-weight: 300;
   background-color: #121319;
   color: white;
+}
+h1{
+  margin: 10px 0;
 }
 h5{
   font-weight: 300;
@@ -18,11 +20,11 @@ a{
   display: flex;
   flex-direction: column;
   justify-content: center;
-  margin-top: 20px;
+  margin-top: 10px;
   text-align: center;
 }
 
 .gameContainer{
   border: 1px solid dimgray;
-  margin: 20px auto;
+  margin: 10px auto;
 }

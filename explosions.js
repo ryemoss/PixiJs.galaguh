@@ -1,7 +1,7 @@
 var Explosions = (function () {
   var layer, shakeTarget, baseX, baseY;
   var parts = [], shake = 0, last = null;
-  var SPARKS = [0xffffff, 0xfff3a0, 0xffb02e, 0xff5a1f, 0x49c6ff];
+  var SPARKS = [0xffffff, 0xA1918D, 0xE8E084, 0xDE3E16, 0xD16145];
 
   function rand(a, b) { return a + Math.random() * (b - a); }
 
@@ -52,19 +52,19 @@ var Explosions = (function () {
       add(circle(0xffffff, 24), x, y, { life: 8, from: 0.4, to: 1.5 });
 
       for (var i = 0; i < 5; i++) {
-        add(circle(i % 2 ? 0xff5a1f : 0xffb02e, rand(9, 15)),
+        add(circle(i % 2 ? 0xff5a1f : 0xffb02e, rand(8, 16)),
             x + rand(-10, 10), y + rand(-10, 10),
-            { life: rand(16, 24), from: 0.5, to: 1.6, alpha: 0.7 });
+            { life: rand(24, 48), from: 0.5, to: 1.6, alpha: 0.7 });
       }
 
       var ring = new PIXI.Graphics();
-      ring.lineStyle(3, 0xfff4bd); ring.drawCircle(0, 0, 40);
-      add(ring, x, y, { life: 20, from: 0.15, to: 1.4 });
+      ring.lineStyle(2, 0xfff4bd); ring.drawCircle(0, 0, 40);
+      add(ring, x, y, { life: 16, from: 0.15, to: 1.4 });
 
       burst(x, y, 28, 2, 9, function (c) { return box(c, 6, 3); },
-            { minLife: 20, maxLife: 40, drag: 0.92, streak: true });
+            { minLife: 30, maxLife: 60, drag: 0.92, streak: true });
       burst(x, y, 10, 0.5, 3, function (c) { return box(c, 3, 3); },
-            { minLife: 35, maxLife: 60, drag: 0.97 });
+            { minLife: 35, maxLife: 60, drag: 0.98 });
 
       shake = 6;
     },

@@ -42,7 +42,7 @@
     });
     var gameWindow = document.getElementById("gameWindow");
     gameWindow.appendChild(app.view);
-    loader.add("images/galaguh.json").load(setup);
+    loader.add("images/galaguh.json").add("images/alien1.png").load(setup);
 
     let state,
       hero,
@@ -279,8 +279,10 @@
     }
     function spawnAliens() {
       aliens = [];
+      const alienTexture = resources["images/alien1.png"].texture;
+
       for (let i = 0; i < 6; i++) {
-        let alien = new Sprite(id["alien1.psd"]);
+        let alien = new Sprite(alienTexture);
         alien.x = randomInt(0, spaceBackground.width - alien.width);
         alien.y = 10 + alien.height + alien.height * i * 1.5;
         alien.vx = i % 2 === 0 ? 2 : -2;
