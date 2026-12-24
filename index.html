@@ -42,7 +42,12 @@
     });
     var gameWindow = document.getElementById("gameWindow");
     gameWindow.appendChild(app.view);
-    loader.add("images/galaguh.json").add("images/alien1.png").load(setup);
+    PIXI.settings.SCALE_MODE = PIXI.SCALE_MODES.NEAREST;
+    loader
+      .add("images/galaguh.json")
+      .add("images/alien1.png")
+      .add("images/hero.png")
+      .load(setup);
 
     let state,
       hero,
@@ -68,13 +73,14 @@
       spaceBackground = new Sprite(id["spaceBackground.psd"]);
       gameScene.addChild(spaceBackground);
 
-      hero = new Sprite(id["hero.psd"]);
+      hero = new Sprite(resources["images/hero.png"].texture);
       hero.x = 54;
       hero.y = gameScene.height - 18;
       hero.vx = 0;
       hero.vy = 0;
       hero.originalY = hero.y;
       hero.invulnerable = 0;
+      hero.scale.set(1.32);
       gameScene.addChild(hero);
 
       PlayerMovement.init(hero);
@@ -206,6 +212,7 @@
 
       aliens.forEach(function (alien) {
         alien.x += alien.vx * delta * alien.speed;
+        alien.x = Math.round(alien.x);
         alien.fire += delta;
         if (alien.fire > 120) {
           let rectangle = new Graphics();
@@ -288,6 +295,7 @@
         alien.vx = i % 2 === 0 ? 2 : -2;
         alien.fire = randomInt(0, 120);
         alien.speed = randomInt(80, 120) / 100;
+        alien.scale.set(1.32);
         aliens.push(alien);
         gameScene.addChild(alien);
       }
