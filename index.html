@@ -44,9 +44,9 @@
     gameWindow.appendChild(app.view);
     PIXI.settings.SCALE_MODE = PIXI.SCALE_MODES.NEAREST;
     loader
-      .add("images/galaguh.json")
       .add("images/alien1.png")
       .add("images/hero.png")
+      .add("images/spaceBackground.png")
       .load(setup);
 
     let state,
@@ -69,8 +69,10 @@
     function setup() {
       gameScene = new Container();
       app.stage.addChild(gameScene);
-      id = resources["images/galaguh.json"].textures;
-      spaceBackground = new Sprite(id["spaceBackground.psd"]);
+
+      spaceBackground = new Sprite(resources["images/spaceBackground.png"].texture);
+      spaceBackground.height = 512;
+      spaceBackground.width = 512;
       gameScene.addChild(spaceBackground);
 
       hero = new Sprite(resources["images/hero.png"].texture);
@@ -145,8 +147,8 @@
 
       let hint = new Text("Press Enter to play again", {
         fontFamily: "Josefin Sans",
-        fontSize: 16,
-        fill: "white",
+        fontSize: 14,
+        fill: "gray",
       });
       hint.anchor.set(0.5);
       hint.x = message.x;
@@ -271,7 +273,7 @@
       });
       if (heroHit && hero.invulnerable <= 0) {
         hero.invulnerable = 30;
-        healthBar.outer.width -= 12;
+        healthBar.outer.width -= 18;
         PlayerHit.trigger();
       }
 

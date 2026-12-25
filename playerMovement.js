@@ -3,7 +3,7 @@ var PlayerMovement = {
   hero: null,
   leftPressed: false,
   rightPressed: false,
-  speed: 4,
+  speed: 3.6,
   friction: 0.9,
 
   init(hero) {
