@@ -1,4 +1,3 @@
-
 var PlayerMovement = {
   hero: null,
   leftPressed: false,

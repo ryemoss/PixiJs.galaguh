@@ -7,6 +7,7 @@
   <script src="explosions.js"></script>
   <script src="playerHit.js"></script>
   <script src="shootEffects.js"></script>
+  <script src="endScreen.js"></script>
 
   <link rel="stylesheet" type="text/css" href="./styles/style.css" />
   <link
@@ -40,8 +41,10 @@
       transparent: false,
       resolution: 1.4,
     });
+
     var gameWindow = document.getElementById("gameWindow");
     gameWindow.appendChild(app.view);
+
     PIXI.settings.SCALE_MODE = PIXI.SCALE_MODES.NEAREST;
     loader
       .add("images/alien1.png")
@@ -54,17 +57,31 @@
       aliens,
       spaceBackground,
       healthBar,
-      message,
       gameScene,
-      gameOverScene,
-      id,
       playerBullets,
       enemyBullets;
 
+    let resultTitle = "END SCREEN";
+
     let bulletIndicators = [];
+    let stats = {
+      shotsFired: 0,
+      shotsHit: 0,
+      time: 0,
+    };
 
     let spacebar = keyboard(32);
-    let enter = keyboard(13);
+
+    const isLocal = ["localhost", "127.0.0.1"].includes(location.hostname);
+    if (isLocal) {
+      window.addEventListener("keydown", (event) => {
+        if (event.code === "KeyR") state = end;
+        if (event.code === "KeyK") {
+          aliens.forEach((alien) => gameScene.removeChild(alien));
+          aliens = [];
+        }
+      });
+    }
 
     function setup() {
       gameScene = new Container();
@@ -87,9 +104,6 @@
 
       PlayerMovement.init(hero);
 
-      let numOfAliens = 6,
-        speed = 2,
-        direction = 1;
       aliens = [];
       playerBullets = [];
       enemyBullets = [];
@@ -129,48 +143,19 @@
 
       Explosions.init(app.stage, gameScene);
       ShootEffects.init(gameScene);
-
-      gameOverScene = new Container();
-      app.stage.addChild(gameOverScene);
-
-      gameOverScene.visible = false;
-
-      let style = new TextStyle({
-        fontFamily: "Josefin Sans",
-        fontSize: 64,
-        fill: "white",
-      });
-      message = new Text("The End!", style);
-      message.anchor.set(0.5);
-      message.x = app.stage.width / 2;
-      message.y = app.stage.height / 2 - 32;
-
-      let hint = new Text("Press Enter to play again", {
-        fontFamily: "Josefin Sans",
-        fontSize: 14,
-        fill: "gray",
-      });
-      hint.anchor.set(0.5);
-      hint.x = message.x;
-      hint.y = message.y + 64;
-      gameOverScene.addChild(hint);
-
-      enter.press = function () {
-        if (gameOverScene.visible) restart();
-      };
-
-      gameOverScene.addChild(message);
+      EndScreen.init(app.stage, 512, 512, restart);
 
       spacebar.press = function () {
-        if (playerBullets.length < 3) {
+        if (state === play && playerBullets.length < 3) {
           let rectangle = new Graphics();
           rectangle.beginFill(0x66ccff);
-          rectangle.drawRect(0, 0, 3, 9);
+          rectangle.drawRect(0, 0, 4, 10);
           rectangle.endFill();
           rectangle.x = hero.x + hero.width / 2 - rectangle.width / 2;
           rectangle.y = hero.y - rectangle.height / 2;
           gameScene.addChild(rectangle);
           playerBullets.push(rectangle);
+          stats.shotsFired++;
           ShootEffects.trigger();
         }
       };
@@ -201,6 +186,7 @@
       Explosions.update();
     }
     function play(delta) {
+      stats.time += delta / 60;
       PlayerMovement.update(delta);
       contain(hero, { x: 28, y: 10, width: 488, height: 480 });
       let heroHit = false;
@@ -216,16 +202,20 @@
         alien.x += alien.vx * delta * alien.speed;
         alien.x = Math.round(alien.x);
         alien.fire += delta;
+
         if (alien.fire > 120) {
-          let rectangle = new Graphics();
-          rectangle.beginFill(0xd11427);
-          rectangle.drawRect(0, 0, 5, 6);
-          rectangle.endFill();
-          rectangle.x = alien.x + alien.width / 2 - rectangle.width / 2;
-          rectangle.y = alien.y + alien.height - rectangle.height / 2;
-          gameScene.addChild(rectangle);
           alien.fire = 0;
-          enemyBullets.push(rectangle);
+
+          ShootEffects.triggerEnemy(alien, function (x, y) {
+            let rectangle = new Graphics();
+            rectangle.beginFill(0xd11427);
+            rectangle.drawRect(0, 0, 6, 7);
+            rectangle.endFill();
+            rectangle.x = x - rectangle.width / 2;
+            rectangle.y = y - rectangle.height / 2;
+            gameScene.addChild(rectangle);
+            enemyBullets.push(rectangle);
+          });
         }
 
         let alienBounded = contain(alien, {
@@ -246,7 +236,7 @@
       });
       for (let b = playerBullets.length - 1; b >= 0; b--) {
         let bullet = playerBullets[b];
-        bullet.y -= 4 * delta;
+        bullet.y -= 5 * delta;
         if (bullet.y < 0) {
           playerBullets.splice(b, 1);
           gameScene.removeChild(bullet);
@@ -260,6 +250,7 @@
             gameScene.removeChild(bullet);
             aliens.splice(a, 1);
             playerBullets.splice(b, 1);
+            stats.shotsHit++;
             break;
           }
         }
@@ -279,11 +270,11 @@
 
       if (healthBar.outer.width < 0) {
         state = end;
-        message.text = "GAME OVER";
+        resultTitle = "GAME OVER";
       }
       if (aliens.length <= 0) {
         state = end;
-        message.text = "YOU WON!";
+        resultTitle = "YOU WON!";
       }
     }
     function spawnAliens() {
@@ -321,14 +312,24 @@
       healthBar.outer.width = 100;
       hero.originalY = spaceBackground.height - 18;
 
-      gameOverScene.visible = false;
+      resultTitle = "END SCREEN";
+      stats.shotsFired = 0;
+      stats.shotsHit = 0;
+      stats.time = 0;
+
+      EndScreen.hide();
       gameScene.visible = true;
       state = play;
     }
     function end() {
       if (Explosions.busy()) return;
       gameScene.visible = false;
-      gameOverScene.visible = true;
+      EndScreen.show({
+        title: resultTitle,
+        shotsFired: stats.shotsFired,
+        shotsHit: stats.shotsHit,
+        time: stats.time,
+      });
     }
     function contain(sprite, container) {
       let collision = undefined;
